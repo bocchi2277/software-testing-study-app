@@ -15,7 +15,7 @@ class ChapterResourcesTest {
 
     @Test
     fun `resource catalog count matches verified inventory and categories include repos`() {
-        assertEquals(131, ResourcesData.RESOURCES.size)
+        assertEquals(174, ResourcesData.RESOURCES.size)
         assertTrue("ملخصات ومستودعات" in ResourcesData.RES_CATS)
         assertTrue(ResourcesData.RESOURCES.count { it.cat == "ملخصات ومستودعات" } >= 10)
     }
@@ -108,9 +108,27 @@ class ChapterResourcesTest {
         assertEquals(all.size, all.map { it.id }.toSet().size)
         all.forEach { r ->
             assertTrue("${r.id} url must be https", r.url.startsWith("https://"))
+            assertFalse("${r.id} uses generic github search query", "github.com/search" in r.url)
+            assertFalse("${r.id} uses generic youtube search query", "youtube.com/results" in r.url)
+            assertFalse("${r.id} uses dead TAU hostname", "testautomationuniversity.applitools.com" in r.url)
+            assertFalse("${r.id} uses moved qa-practice netlify interstitial", "qa-practice.netlify.app" in r.url)
+            assertFalse("${r.id} uses SSL-broken uitestingplayground domain", "uitestingplayground.com" in r.url)
             assertTrue("${r.id} has an invalid chapter tag", r.ch.all { it in chapters })
             assertFalse("${r.id} blank title/desc", r.title.isBlank() || r.desc.isBlank())
             assertTrue("${r.id} unknown category ${r.cat}", r.cat in ResourcesData.RES_CATS)
+        }
+    }
+
+    @Test
+    fun `arabic resources use direct verified links without parked domains or generic searches`() {
+        val arabic = ResourcesData.RESOURCES.filter { it.lang == "ar" }
+        assertTrue("Expected at least 50 direct Arabic resources, got ${arabic.size}", arabic.size >= 50)
+        arabic.forEach { r ->
+            assertFalse("${r.id} still points to parked nezamacademy.com", "nezamacademy.com" in r.url)
+        }
+        chapters.forEach { c ->
+            val chArabic = ResourcesData.forChapter(c, limit = Int.MAX_VALUE).filter { it.lang == "ar" }
+            assertTrue("Chapter $c should have at least 3 direct Arabic resources", chArabic.size >= 3)
         }
     }
 }

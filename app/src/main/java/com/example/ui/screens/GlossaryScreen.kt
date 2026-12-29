@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -41,19 +42,60 @@ import com.example.ui.components.SectionCard
 import com.example.ui.components.openExternalUrl
 import com.example.ui.theme.LocalQaColors
 
+private data class GlossaryRow(
+    val id: String,
+    val term: String,
+    val def: String,
+    val example: String?,
+    val badge: String
+)
+
 @Composable
 fun GlossaryScreen() {
     val qa = LocalQaColors.current
     val context = LocalContext.current
-    var query by remember { mutableStateOf("") }
-    var chFilter by remember { mutableIntStateOf(0) }
+    var query by rememberSaveable { mutableStateOf("") }
+    // 0 = all, -1 = practical market terms, 1..6 = ISTQB chapters
+    var chFilter by rememberSaveable { mutableIntStateOf(0) }
+
+    val totalCount = CardsData.CARDS.size + CardsData.PRACTICAL_TERMS.size
 
     val list = remember(query, chFilter) {
         val s = query.trim().lowercase()
-        CardsData.CARDS
-            .filter { c ->
-                (chFilter == 0 || c.ch == chFilter) &&
-                    (s.isEmpty() || c.term.lowercase().contains(s) || c.def.contains(s))
+        val istqbRows = if (chFilter == -1) {
+            emptyList()
+        } else {
+            CardsData.CARDS
+                .filter { chFilter == 0 || it.ch == chFilter }
+                .map { c ->
+                    GlossaryRow(
+                        id = c.id,
+                        term = c.term,
+                        def = c.def,
+                        example = CardsData.GLOSSARY_EXAMPLES[c.id],
+                        badge = "فصل ${c.ch}"
+                    )
+                }
+        }
+        val practicalRows = if (chFilter > 0) {
+            emptyList()
+        } else {
+            CardsData.PRACTICAL_TERMS.map { p ->
+                GlossaryRow(
+                    id = p.id,
+                    term = p.term,
+                    def = p.def,
+                    example = p.example,
+                    badge = p.track
+                )
+            }
+        }
+        (istqbRows + practicalRows)
+            .filter { row ->
+                s.isEmpty() ||
+                    row.term.lowercase().contains(s) ||
+                    row.def.contains(s) ||
+                    (row.example?.lowercase()?.contains(s) == true)
             }
             .sortedBy { it.term.lowercase() }
     }
@@ -65,7 +107,7 @@ fun GlossaryScreen() {
         item {
             PageHeader(
                 title = "قاموس المصطلحات",
-                sub = "${CardsData.CARDS.size} مصطلحاً. المصدر الرسمي الكامل: glossary.istqb.org"
+                sub = "$totalCount مصطلحاً بأمثلة عملية (ISTQB + سوق العمل). الرسمي: glossary.istqb.org"
             )
         }
 
@@ -97,10 +139,16 @@ fun GlossaryScreen() {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 QaFilterChip(
-                    text = "كل الفصول",
+                    text = "كل المصطلحات",
                     selected = chFilter == 0,
                     onClick = { chFilter = 0 },
                     testTag = "glossary_ch_all"
+                )
+                QaFilterChip(
+                    text = "سوق العمل (API / Agile / موبايل)",
+                    selected = chFilter == -1,
+                    onClick = { chFilter = -1 },
+                    testTag = "glossary_ch_practical"
                 )
                 SyllabusData.CHAPTERS.forEach { c ->
                     QaFilterChip(
@@ -121,12 +169,12 @@ fun GlossaryScreen() {
                         color = qa.muted
                     )
                 } else {
-                    list.forEachIndexed { idx, card ->
+                    list.forEachIndexed { idx, row ->
                         if (idx > 0) HorizontalDivider(color = qa.border)
                         Column(modifier = Modifier.padding(vertical = 8.dp)) {
                             LtrContent {
                                 Text(
-                                    text = card.term,
+                                    text = row.term,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.fillMaxWidth()
@@ -138,15 +186,23 @@ fun GlossaryScreen() {
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    text = card.def,
+                                    text = row.def,
                                     style = MaterialTheme.typography.bodyMedium,
                                     modifier = Modifier.weight(1f)
                                 )
                                 Text(
-                                    text = "(فصل ${card.ch})",
+                                    text = "(${row.badge})",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = qa.muted,
                                     modifier = Modifier.padding(start = 8.dp)
+                                )
+                            }
+                            if (!row.example.isNullOrBlank()) {
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "مثال عملي: ${row.example}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = qa.muted
                                 )
                             }
                         }

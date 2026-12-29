@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,16 +11,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.CareerData
 import com.example.model.AppState
 import com.example.ui.QaViewModel
+import com.example.ui.components.InterviewSimulatorCard
 import com.example.ui.components.LtrContent
 import com.example.ui.components.PageHeader
 import com.example.ui.components.QaProgressBar
@@ -48,7 +43,6 @@ fun CareerScreen(
     val allItems = remember { CareerData.STAGES.flatMap { it.items } }
     val doneCount = allItems.count { state.progress["career:${it.id}"] == "1" }
     val pct = if (allItems.isNotEmpty()) ((doneCount.toDouble() / allItems.size) * 100.0).roundToInt() else 0
-    val expandedInterview = remember { mutableStateMapOf<Int, Boolean>() }
 
     LazyColumn(
         contentPadding = PaddingValues(16.dp),
@@ -140,58 +134,9 @@ fun CareerScreen(
             }
         }
 
-        // Interview Q&A
+        // Interactive Interview Simulator
         item {
-            SectionCard {
-                Text(
-                    text = "🎤 أسئلة مقابلات شائعة (${CareerData.INTERVIEW.size})",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                CareerData.INTERVIEW.forEachIndexed { idx, qaItem ->
-                    if (idx > 0) HorizontalDivider(color = qa.border)
-                    val isOpen = expandedInterview[idx] == true
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("interview_q_$idx")
-                            .clickable { expandedInterview[idx] = !isOpen }
-                            .padding(vertical = 10.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "${idx + 1}. ${qaItem.q}",
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Icon(
-                                imageVector = if (isOpen) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                                contentDescription = if (isOpen) "إخفاء الإجابة" else "عرض الإجابة",
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                        AnimatedVisibility(visible = isOpen) {
-                            Text(
-                                text = qaItem.a,
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.padding(top = 6.dp)
-                            )
-                        }
-                    }
-                }
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "حاول الإجابة بصوت عالٍ قبل فتح الجواب.",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = qa.muted
-                )
-            }
+            InterviewSimulatorCard(state = state, viewModel = viewModel)
         }
 
         // CV & LinkedIn Tips

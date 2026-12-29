@@ -324,12 +324,15 @@ fun TopicDetailScreen(
             }
             val skillLink: Pair<String, String>? = when (topic.id) {
                 "1.5" -> "comm" to "🛠️ التواصل مع المطورين"
+                "2.1" -> "agile_jira" to "🛠️ Scrum و Jira للـ QA"
                 "3.2" -> "req" to "🛠️ مراجعة المتطلبات"
                 "4.4" -> "charter" to "🛠️ قالب Exploratory Charter"
                 "4.5" -> "story" to "🛠️ User Story وAcceptance"
                 "5.1" -> "plan" to "🛠️ قالب Test Plan"
                 "5.3" -> "summary" to "🛠️ Test Summary Report"
                 "5.5" -> "bug" to "🛠️ مدقّق BugChecker وقالب العيوب"
+                "6.1" -> "api" to "🛠️ اختبار API بـ Postman"
+                "6.2" -> "mobile" to "🛠️ الموبايل وMaestro"
                 else -> null
             }
 

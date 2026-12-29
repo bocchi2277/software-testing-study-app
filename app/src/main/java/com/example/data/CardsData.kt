@@ -9,6 +9,14 @@ data class CardDef(
     val ch: Int
 )
 
+data class PracticalTerm(
+    val id: String,
+    val term: String,
+    val def: String,
+    val example: String,
+    val track: String = "سوق العمل"
+)
+
 object CardsData {
     private val raw: List<Triple<String, String, Int>> = listOf(
         Triple("Error (Mistake)", "خطأ بشري يؤدي إلى defect في work product.", 1),
@@ -89,6 +97,114 @@ object CardsData {
     val CARDS: List<CardDef> = raw.map { (term, def, ch) ->
         CardDef(id = slug(term), term = term, def = def, ch = ch)
     }
+
+    val GLOSSARY_EXAMPLES: Map<String, String> = mapOf(
+        "error-mistake" to "مبرمج نسي إشارة `=` في شرط الخصم `age > 18` بدل `>= 18`.",
+        "defect-bug-fault" to "الشرط الخاطئ `age > 18` الموجود فعلياً داخل ملف الكود.",
+        "failure" to "عميل عمره 18 عاماً لم يحصل على الخصم المتفق عليه عند الدفع.",
+        "verification" to "مراجعة وثيقة المتطلبات أو تشغيل Static analysis للتأكد من تطابقها مع المعايير.",
+        "validation" to "اختبار تدفق شراء كامل من عميل حقيقي للتأكد أنه سهل ويلبي هدف العمل.",
+        "quality-assurance-qa" to "وضع قائمة مراجعة قبل دمج أي Pull Request لمنع تكرار الأخطاء.",
+        "quality-control-qc" to "تنفيذ Test cases على نسخة Staging واكتشاف عيوب الواجهة والـ API.",
+        "shift-left" to "مشاركة المختبر في مراجعة User Story قبل بدء البرمجة لكشف حالات منسية.",
+        "smoke-testing" to "التحقق السريع بعد النشر من فتح التطبيق وتسجيل الدخول وعرض الصفحة الرئيسية فقط.",
+        "confirmation-testing" to "إعادة خطوة الدفع بكوبون بعد إصلاح المطور لعطل 500 للتأكد أنه اختفى.",
+        "regression-testing" to "بعد تعديل صفحة الدفع، نعيد اختبار السلة والخصومات وتأكيد الطلب.",
+        "equivalence-partitioning" to "لحقل عمر يقبل 18–60: نختبر قيمة واحدة صالحة مثل 30، وأخرى أصغر (10)، وثالثة أكبر (70).",
+        "boundary-value-analysis" to "لنفس نطاق 18–60 (بحدين): نختبر 17، 18، 60، 61 مباشرة عند الحواف.",
+        "statement-coverage" to "تنفيذ كل سطر قابل للتنفيذ مرة واحدة؛ قد يكفي 100% هنا دون تغطية الفرع الكاذب `else`.",
+        "branch-coverage" to "اختبار المسارين True وFalse لكل شرط `if`؛ 100% منها تضمن 100% Statement coverage.",
+        "exploratory-testing" to "تخصيص 60 دقيقة لاختبار سلة التسوق بأكواد خصم منتهية ومكررة دون خطوات مسبقة.",
+        "severity-vs-priority" to "خطأ إملائي في اسم الشركة: Severity منخفضة لكن Priority عالية في الصفحة الرئيسية.",
+        "risk-based-testing" to "منح بوابة الدفع 60% من وقت الاختبار لأن احتمال وتعطلها المالي أعلى من صفحة «من نحن»."
+    )
+
+    val PRACTICAL_TERMS: List<PracticalTerm> = listOf(
+        PracticalTerm(
+            id = "p-rest-api",
+            term = "REST API",
+            def = "واجهة برمجة تعتمد على HTTP لتبادل البيانات (غالباً JSON) بين العميل والخادم.",
+            example = "إرسال `GET /api/orders/12` يعيد تفاصيل الطلب بصيغة JSON وكود `200 OK`.",
+            track = "API & Postman"
+        ),
+        PracticalTerm(
+            id = "p-status-codes",
+            term = "HTTP Status Codes",
+            def = "أكواد ثلاثية الأرقام في رد الخادم تشير لنتيجة الطلب.",
+            example = "`201` تم الإنشاء، `400` بيانات ناقصة، `401` غير مسجل، `403` ممنوع الصلاحية، `500` عطل خادم.",
+            track = "API & Postman"
+        ),
+        PracticalTerm(
+            id = "p-postman-collection",
+            term = "Postman Collection & Environment",
+            def = "مجلد يجمع طلبات API واختباراتها مع متغيرات قابلة للتبديل بين بيئات Dev وStaging.",
+            example = "تغيير متغير `{{baseUrl}}` مرة واحدة لتشغيل نفس الـ 20 اختباراً على بيئة الاختبار.",
+            track = "API & Postman"
+        ),
+        PracticalTerm(
+            id = "p-bearer-token",
+            term = "Bearer Token (JWT)",
+            def = "رمز مصادقة يُرسل في ترويسة `Authorization` لإثبات هوية المستخدم في طلبات API.",
+            example = "حذف التوكن أو إرسال توكن منتهٍ يجب أن يرجع `401 Unauthorized` لا بيانات العميل.",
+            track = "API & Postman"
+        ),
+        PracticalTerm(
+            id = "p-scrum-sprint",
+            term = "Scrum Sprint",
+            def = "فترة زمنية قصيرة ثابتة (غالباً أسبوعان) يطوّر فيها الفريق ويختبر جزءاً قابلاً للإطلاق.",
+            example = "كل Story تدخل Sprint يجب اختبارها والتحقق من DoD قبل Sprint Review.",
+            track = "Agile & Jira"
+        ),
+        PracticalTerm(
+            id = "p-backlog",
+            term = "Product & Sprint Backlog",
+            def = "Product Backlog قائمة متطلبات المشروع المرتبة؛ Sprint Backlog مهام الـ Sprint الحالي فقط.",
+            example = "في جلسة Refinement يراجع الـ QA عناصر Product Backlog لكشف الغموض قبل إضافتها للـ Sprint.",
+            track = "Agile & Jira"
+        ),
+        PracticalTerm(
+            id = "p-dor",
+            term = "Definition of Ready (DoR)",
+            def = "شروط جاهزية الـ User Story قبل بدء المطور والـ QA العمل عليها داخل الـ Sprint.",
+            example = "لن تبدأ الـ Story إن غاب التصميم أو لم تُكتب Acceptance Criteria واضحة.",
+            track = "Agile & Jira"
+        ),
+        PracticalTerm(
+            id = "p-bug-triage",
+            term = "Bug Triage",
+            def = "اجتماع قصير بين QA وDev وPO لفرز العيوب المفتوحة وتحديد أولوية إصلاحها وإصدارها.",
+            example = "تصنيف عيب صفحة الإعدادات كـ P3 لإصدار الأسبوع القادم وتقديم عيب الدفع كـ P1 فوراً.",
+            track = "Agile & Jira"
+        ),
+        PracticalTerm(
+            id = "p-flaky-test",
+            term = "Flaky Test",
+            def = "اختبار آلي ينجح أحياناً ويفشل أحياناً على نفس الكود دون سبب حقيقي في التطبيق.",
+            example = "استخدام `sleep(2000)` بدل انتظار ظهور العنصر يسبب فشلاً متقطعاً عند بطء الشبكة.",
+            track = "الأتمتة والموبايل"
+        ),
+        PracticalTerm(
+            id = "p-locator",
+            term = "Locator / Test ID",
+            def = "محدِّد يُستخدم في الأتمتة للعثور على عنصر في الواجهة مثل زر أو حقل إدخال.",
+            example = "الاعتماد على `data-testid=\"submit_btn\"` أثبت بكثير من XPath طويل يعتمد على الترتيب.",
+            track = "الأتمتة والموبايل"
+        ),
+        PracticalTerm(
+            id = "p-ctmat-interrupt",
+            term = "Interrupt Testing (CT-MAT)",
+            def = "اختبار تصرف تطبيق الموبايل عند مقاطعته بأحداث النظام أو المستخدم ثم العودة له.",
+            example = "وصول مكالمة أو تدوير الشاشة أو رفض إذن الكاميرا أثناء رفع صورة في التطبيق.",
+            track = "الأتمتة والموبايل"
+        ),
+        PracticalTerm(
+            id = "p-maestro",
+            term = "Maestro UI Flow",
+            def = "أداة أتمتة موبايل حديثة تصف خطوات الاختبار بملفات YAML مقروءة وسريعة الإعداد.",
+            example = "`tapOn: \"Sign In\"` متبوعاً بـ `assertVisible: \"Dashboard\"` مع انتظار تلقائي لاستقرار الشاشة.",
+            track = "الأتمتة والموبايل"
+        )
+    )
 
     fun toDefaultFlashcards(): List<IstqbFlashcard> = CARDS.map { card ->
         val chapterName = SyllabusData.findChapter(card.ch)?.ar ?: "الفصل ${card.ch}"

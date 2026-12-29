@@ -170,7 +170,7 @@ fun CertificateScreen(
                     }
                 }
                 TextButton(onClick = {
-                    openExternalUrl(context, "https://www.istqb.org/certifications/certified-tester-foundation-level")
+                    openExternalUrl(context, "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/")
                 }) {
                     Text("الصفحة الرسمية للشهادة ↗")
                 }

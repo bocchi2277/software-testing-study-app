@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -30,7 +31,7 @@ import com.example.ui.components.QaFilterChip
 import com.example.ui.components.SectionCard
 import com.example.ui.theme.LocalQaColors
 
-private data class SkillSection(
+internal data class SkillSection(
     val id: String,
     val title: String,
     val intro: String,
@@ -40,7 +41,7 @@ private data class SkillSection(
     val exercise: String? = null
 )
 
-private val SKILL_SECTIONS = listOf(
+internal val SKILL_SECTIONS = listOf(
     SkillSection(
         id = "tc",
         title = "Test cases",
@@ -99,6 +100,50 @@ private val SKILL_SECTIONS = listOf(
         ),
         tpl = CareerData.TEMPLATES["story"],
         exercise = "حوّل صفحة «التسجيل» إلى 3 user stories بمعايير قبول."
+    ),
+    SkillSection(
+        id = "api",
+        title = "API & Postman",
+        intro = "اختبار واجهات البرمجة أسرع وأكثر استقراراً من الواجهة، وأساسي في وظائف QA الحديثة.",
+        rules = listOf(
+            "أهم الدوال: GET للقراءة، POST للإنشاء، PUT للاستبدال، PATCH للتحديث الجزئي، DELETE للحذف.",
+            "أكواد الحالة الأساسية: 200/201 للنجاح، 400 طلب غير صالح، 401 غير مصرّح (بلا توكن)، 403 ممنوع الصلاحية، 404 غير موجود، 422 فشل تحقق، 500 خطأ خادم.",
+            "استخدم Environments في Postman لتخزين {{baseUrl}} و{{authToken}} بدل تكرارها.",
+            "اكتب Assertions بـ JavaScript في تبويب Tests للتحقق من Status Code وبنية JSON وزمن الاستجابة.",
+            "اختبر الحالات السلبية دائماً: حقول ناقصة، نوع بيانات خاطئ، وتوكن منتهٍ أو لمستخدم آخر (IDOR)."
+        ),
+        bad = "Sending GET /booking visually without checking status code, JSON schema, response time, or 401/400 negative cases.",
+        tpl = CareerData.TEMPLATES["api"],
+        exercise = "على restful-booker.herokuapp.com: أنشئ Postman Collection من 5 طلبات (Auth Token، Create، Get، Update، Delete) مع اختبارات pm.test وحالة سلبية تعيد 403 أو 401."
+    ),
+    SkillSection(
+        id = "agile_jira",
+        title = "Scrum و Jira للـ QA",
+        intro = "كيف يعمل مهندس الجودة يومياً داخل فريق Agile ويدير دورة حياة التذاكر على Jira.",
+        rules = listOf(
+            "في Sprint Planning: راجع وضوح User Stories وتأكد من DoR واكتشف ثغرات القبول قبل كتابة الكود.",
+            "في Daily Scrum: لخّص ما اختبرته، وما ستختبره اليوم، وأي عائق (Blocker / Test Data / Staging down).",
+            "أنواع Jira Issues: Story للميزة، Sub-task لمهمة اختبار فرعية، Bug لعيب مرتبط بالقصة الأصلية مع Affects Version.",
+            "تأكد من سير التذكرة: Ready for QA ← In QA ← Done (أو Reopened مع خطوات إعادة واضحة).",
+            "فرّق بين Definition of Ready (جاهزية البدء) وDefinition of Done (شروط الإطلاق في Sprint Review)."
+        ),
+        tpl = CareerData.TEMPLATES["agile_jira"],
+        exercise = "أنشئ لوحة مشروع مجانية على Jira أو محاكاة ورقية: أضف Story لتسجيل الدخول، قسّمها إلى 3 Sub-tasks، وأضف Bug بـ Severity وPriority وSteps."
+    ),
+    SkillSection(
+        id = "mobile",
+        title = "الموبايل (CT-MAT و Maestro)",
+        intro = "مهارات اختبار تطبيقات Android وiOS وفق منهج ISTQB CT-MAT وأتمتة Maestro الحديثة.",
+        rules = listOf(
+            "تنوع الأجهزة (Fragmentation): اختبر على مقاسات شاشة وإصدارات Android/iOS مختلفة وعلى Real Devices بجانب المحاكيات.",
+            "اختبارات المقاطعة (Interrupts): مكالمة واردة، إشعار، تصغير التطبيق (Background)، وتدوير الشاشة أثناء ملء نموذج.",
+            "الشبكة والأذونات: الانتقال بين Wi-Fi وبيانات الهاتف ووضع الطيران، ورفض الأذونات (الكاميرا/الموقع) أكثر من مرة.",
+            "الاستهلاك والأداء: راقب البطارية والذاكرة وحجم التطبيق وسرعة الإقلاع وتجربة اللمس بيد واحدة.",
+            "أتمتة الموبايل بـ Maestro: كتابة سيناريوهات UI بصيغة YAML بسيطة تقاوم البطء وتقلل Flaky tests."
+        ),
+        bad = "Testing a mobile app only on one fast Wi-Fi emulator in portrait mode without rotation or denied permissions.",
+        tpl = CareerData.TEMPLATES["mobile"],
+        exercise = "جرّب على هاتفك أي تطبيق: فعّل وضع الطيران أثناء الإرسال، ارفض إذن الكاميرا مرتين، ودوّر الشاشة داخل نموذج؛ ثم سجّل 3 ملاحظات."
     ),
     SkillSection(
         id = "charter",
@@ -183,7 +228,7 @@ fun SkillsScreen(initialSection: String? = null) {
         item {
             PageHeader(
                 title = "المهارات العملية للمختبر 🛠️",
-                sub = "ما يُقيَّم فيه المختبر في العمل اليومي، وتظهر منه أسئلة في الامتحان."
+                sub = "مهارات سوق العمل اليومية من كتابة الحالات والعيوب حتى API وScrum وJira والموبايل."
             )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -196,7 +241,8 @@ fun SkillsScreen(initialSection: String? = null) {
                         onClick = {
                             selectedId = s.id
                             copied = false
-                        }
+                        },
+                        testTag = "skill_chip_${s.id}"
                     )
                 }
             }
@@ -231,10 +277,13 @@ fun SkillsScreen(initialSection: String? = null) {
                 Spacer(modifier = Modifier.height(4.dp))
                 CodeBlockCard(code = section.tpl, borderColor = qa.ok, containerColor = qa.okBg)
                 Spacer(modifier = Modifier.height(6.dp))
-                OutlinedButton(onClick = {
-                    clipboard.setText(AnnotatedString(section.tpl))
-                    copied = true
-                }) {
+                OutlinedButton(
+                    onClick = {
+                        clipboard.setText(AnnotatedString(section.tpl))
+                        copied = true
+                    },
+                    modifier = Modifier.testTag("skill_copy_template")
+                ) {
                     Text(if (copied) "تم النسخ ✓" else "نسخ القالب")
                 }
             }
