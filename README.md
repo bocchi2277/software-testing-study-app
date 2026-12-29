@@ -2,6 +2,16 @@
 
 تطبيق أندرويد أصلي (**Android — Kotlin & Jetpack Compose**) باللغة العربية لدراسة **Software Testing / QA**، والتحضير لاجتياز شهادة **ISTQB Foundation Level (CTFL v4.0)**، والاستعداد العملي لسوق العمل.
 
+## تحميل التطبيق مباشرةً (APK)
+
+1. افتح قسم **Releases** في الشريط الجانبي لمستودع GitHub.
+2. اضغط على **`masar-qa-latest.apk`** لتحميل أحدث نسخة وتثبيتها مباشرةً على هاتف Android.
+
+> **تفعيل البناء التلقائي أول مرة (للمستودع العام):**
+> 1. في مستودعك على GitHub افتح **Settings → Secrets and variables → Actions → New repository secret**.
+> 2. أضف متغيراً باسم **`GOOGLE_SERVICES_JSON`** وضع فيه محتوى ملف `app/google-services.json` الخاص بمشروع Firebase.
+> 3. افتح تبويب **Actions** واختر **Build & Release APK** ثم اضغط **Run workflow**. بعدها سيبني GitHub أحدث APK وينشره في **Releases** تلقائياً مع كل تحديث ترفعه إلى `main` أو `master`.
+
 > **سياسة اللغة:** الشرح والواجهة بالعربية (RTL)، أما **مصطلحات الاختبار** فتبقى بالإنجليزية كما تظهر في المنهج والامتحان (مثل `Defect` و`Failure` و`Test case` و`Static testing` و`Boundary Value Analysis`)، مع إتاحة **النسخة الإنجليزية الرسمية لصياغة الأسئلة والخيارات والتفسيرات** بضغطة واحدة أثناء التدريب والمحاكاة والمراجعة.
 
 ---
