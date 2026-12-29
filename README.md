@@ -4,12 +4,13 @@
 
 ## تحميل التطبيق مباشرةً (APK)
 
-1. افتح قسم **Releases** في الشريط الجانبي لمستودع GitHub.
-2. اضغط على **`masar-qa-latest.apk`** لتحميل أحدث نسخة وتثبيتها مباشرةً على هاتف Android.
+* **[تحميل أحدث نسخة APK مباشرةً (`masar-qa-latest.apk`)](https://github.com/bocchi2277/software-testing-study-app/releases/latest/download/masar-qa-latest.apk)** أو من قسم **Releases** في الشريط الجانبي لمستودع GitHub.
 
 > **تفعيل البناء التلقائي أول مرة (للمستودع العام):**
 > 1. في مستودعك على GitHub افتح **Settings → Secrets and variables → Actions → New repository secret**.
-> 2. أضف متغيراً باسم **`GOOGLE_SERVICES_JSON`** وضع فيه محتوى ملف `app/google-services.json` الخاص بمشروع Firebase.
+> 2. أضف سرّين:
+>    * **`GOOGLE_SERVICES_JSON`**: كامل محتوى ملف `app/google-services.json` الخاص بمشروع Firebase.
+>    * **`DEBUG_KEYSTORE_BASE64`**: كامل محتوى ملف `debug.keystore.base64` (لتوقيع كل التحديثات بنفس المفتاح الثابت حتى تتثبّت فوق النسخة السابقة وتعمل مع تسجيل الدخول بحساب Google).
 > 3. افتح تبويب **Actions** واختر **Build & Release APK** ثم اضغط **Run workflow**. بعدها سيبني GitHub أحدث APK وينشره في **Releases** تلقائياً مع كل تحديث ترفعه إلى `main` أو `master`.
 
 > **سياسة اللغة:** الشرح والواجهة بالعربية (RTL)، أما **مصطلحات الاختبار** فتبقى بالإنجليزية كما تظهر في المنهج والامتحان (مثل `Defect` و`Failure` و`Test case` و`Static testing` و`Boundary Value Analysis`)، مع إتاحة **النسخة الإنجليزية الرسمية لصياغة الأسئلة والخيارات والتفسيرات** بضغطة واحدة أثناء التدريب والمحاكاة والمراجعة.
