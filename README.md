@@ -4,14 +4,14 @@
 
 ## تحميل التطبيق مباشرةً (APK)
 
-* **[تحميل أحدث نسخة APK مباشرةً (`masar-qa-latest.apk`)](https://github.com/bocchi2277/software-testing-study-app/releases/latest/download/masar-qa-latest.apk)** أو من قسم **Releases** في الشريط الجانبي لمستودع GitHub.
+* **[تحميل التطبيق من صفحة Releases](https://github.com/bocchi2277/software-testing-study-app/releases/latest)** — اضغط على ملف **`masar-qa-vX.Y.Z.apk`** (مثل `masar-qa-v1.0.0.apk`) لتثبيته على هاتف Android.
 
 > **تفعيل البناء التلقائي أول مرة (للمستودع العام):**
 > 1. في مستودعك على GitHub افتح **Settings → Secrets and variables → Actions → New repository secret**.
 > 2. أضف سرّين:
 >    * **`GOOGLE_SERVICES_JSON`**: كامل محتوى ملف `app/google-services.json` الخاص بمشروع Firebase.
->    * **`DEBUG_KEYSTORE_BASE64`**: كامل محتوى ملف `debug.keystore.base64` (لتوقيع كل التحديثات بنفس المفتاح الثابت حتى تتثبّت فوق النسخة السابقة وتعمل مع تسجيل الدخول بحساب Google).
-> 3. افتح تبويب **Actions** واختر **Build & Release APK** ثم اضغط **Run workflow**. بعدها سيبني GitHub أحدث APK وينشره في **Releases** تلقائياً مع كل تحديث ترفعه إلى `main` أو `master`.
+>    * **`DEBUG_KEYSTORE_BASE64`**: محتوى مفتاح التوقيع الثابت بصيغة Base64 (لتوقيع كل الإصدارات بنفس المفتاح).
+> 3. عند رفع تحديث جديد إلى `main` أو `master` (أو تغيير `versionName` في `app/build.gradle.kts` مثل `1.0.1`)، ينشر GitHub الإصدار تلقائياً برقم النسخة (`v1.0.0`، `v1.0.1`...).
 
 > **سياسة اللغة:** الشرح والواجهة بالعربية (RTL)، أما **مصطلحات الاختبار** فتبقى بالإنجليزية كما تظهر في المنهج والامتحان (مثل `Defect` و`Failure` و`Test case` و`Static testing` و`Boundary Value Analysis`)، مع إتاحة **النسخة الإنجليزية الرسمية لصياغة الأسئلة والخيارات والتفسيرات** بضغطة واحدة أثناء التدريب والمحاكاة والمراجعة.
 

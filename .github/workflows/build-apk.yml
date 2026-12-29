@@ -88,44 +88,66 @@ jobs:
             exit 1
           fi
 
+      - name: Read app version
+        id: version
+        run: |
+          VERSION_NAME="$(sed -nE 's/.*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' app/build.gradle.kts | head -n1)"
+          VERSION_CODE="$(sed -nE 's/.*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' app/build.gradle.kts | head -n1)"
+          if [ -z "$VERSION_NAME" ] || [ -z "$VERSION_CODE" ]; then
+            echo "::error::Could not read versionName/versionCode from app/build.gradle.kts."
+            exit 1
+          fi
+          TAG="v${VERSION_NAME}"
+          APK_NAME="masar-qa-${TAG}.apk"
+          echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
+
       - name: Run unit tests and build APK
+        env:
+          APK_NAME: ${{ steps.version.outputs.apk_name }}
         run: |
           gradle --no-daemon :app:testDebugUnitTest :app:assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk masar-qa-latest.apk
+          cp app/build/outputs/apk/release/app-release.apk "$APK_NAME"
 
       - name: Upload APK as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: masar-qa-latest-apk
-          path: masar-qa-latest.apk
+          name: masar-qa-${{ steps.version.outputs.tag }}
+          path: ${{ steps.version.outputs.apk_name }}
           retention-days: 30
 
       - name: Publish APK to GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+          TAG: ${{ steps.version.outputs.tag }}
+          APK_NAME: ${{ steps.version.outputs.apk_name }}
         run: |
-          DOWNLOAD_URL="https://github.com/${REPO}/releases/latest/download/masar-qa-latest.apk"
           SHORT_SHA="${SHA:0:7}"
           NOTES_FILE="$(mktemp)"
           cat <<EOF > "$NOTES_FILE"
-          أحدث نسخة APK من تطبيق مسار QA (commit: \`${SHORT_SHA}\`).
-
-          للتثبيت المباشر على أندرويد: حمّل ملف **masar-qa-latest.apk** أدناه أو عبر الرابط:
-          ${DOWNLOAD_URL}
+          - **Version:** \`${VERSION_NAME}\` (code \`${VERSION_CODE}\`)
+          - **Commit:** \`${SHORT_SHA}\`
+          - **APK:** \`${APK_NAME}\`
           EOF
-          if gh release view latest >/dev/null 2>&1; then
-            gh release upload latest masar-qa-latest.apk --clobber
-            gh release edit latest \
-              --title "مسار QA — أحدث نسخة (APK)" \
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_NAME" --clobber
+            gh release edit "$TAG" \
+              --title "$TAG" \
               --notes-file "$NOTES_FILE" \
               --latest
           else
-            gh release create latest masar-qa-latest.apk \
-              --title "مسار QA — أحدث نسخة (APK)" \
+            gh release create "$TAG" "$APK_NAME" \
+              --title "$TAG" \
               --notes-file "$NOTES_FILE" \
               --target "$SHA" \
               --latest
           fi
           rm -f "$NOTES_FILE"
+          if gh release view latest >/dev/null 2>&1; then
+            gh release delete latest --cleanup-tag --yes
+          fi
